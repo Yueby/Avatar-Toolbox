@@ -12,11 +12,11 @@ namespace Yueby.AvatarTools.VRCEditorOptimize
 {
     public static class VRCEditorOptimizer
     {
-        private const string Path = "Tools/YuebyTools/VRChat/Avatar/Change Style (VRC Expressions Inspector)";
+        private const string Path = "Tools/YuebyTools/Avatar/Change Style (VRC Expressions Inspector)";
         private static bool _isEnabled;
         private const string STYLE_TAG = "YUEBY_AVATAR_STYLE";
 
-        [MenuItem(Path, priority = 60)]
+        [MenuItem(Path, priority = -17)]
         public static void Execute()
         {
             var symbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Standalone);

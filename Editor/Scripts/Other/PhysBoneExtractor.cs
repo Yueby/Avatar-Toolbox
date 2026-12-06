@@ -18,7 +18,7 @@ namespace Yueby.AvatarTools.Other
         public GameObject Target;
         public const string PhyBoneRootName = "Physbone_Extract";
 
-        [MenuItem("Tools/YuebyTools/VRChat/Avatar/PhysBone Extractor", false, 20)]
+        [MenuItem("Tools/YuebyTools/PhysBone/PhysBone Extractor", false, 1)]
         public static void Extract()
         {
             var drawer = new PhysBoneExtractorDrawer();

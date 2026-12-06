@@ -37,34 +37,39 @@ Clone the repository into your project's `Packages/` folder, or use `Add package
 
 ## Tools
 
-Most tools live under the `Tools/YuebyTools/` menu; the remaining entries are on the `GameObject` and component context menus.
+Tools are grouped under `Tools/YuebyTools/` by purpose (`Avatar`, `PhysBone`, `Mesh & Animation`, `Utils`); the remaining entries are on the `GameObject` and component context menus.
 
-### Avatar
+### Avatar — `Tools/YuebyTools/Avatar/`
 
 | Tool | What it does |
 | --- | --- |
 | **Clothes Manager** | Build clothes configurations with category/menu structure, thumbnail capture, parameter drivers, and per-config BlendShape/material parameters. |
 | **DressingTool** | Fit an outfit onto an avatar — validates naming, armature and duplicate-object conflicts before applying. |
-| **Component Transfer** | Move components from one avatar to another with automatic bone mapping. Plugins: PhysBone, Material, BlendShape, Constraint, ParticleSystem, Active state, Animator, Modular Avatar. |
-| **WorldSpaceConstraint** | Keep an item fixed in world space via parented constraints and generated animations. |
-| **PhysBone Check** | Scan selected objects (or the armature) for PhysBone configuration problems and list them by tag. |
-| **PhysBone Extractor** | Pull PhysBones, colliders and senders out into a standalone hierarchy. |
-| **BlendShape Animation Preview** | Preview BlendShape animation clips directly in the scene view. |
-| **Sync BlendShapes** | Sync BlendShape weights between an animation clip and a mesh, or between two meshes. |
-| **Sync Bone Transform** | Copy a transform from a source bone to a target bone, in local or world space. |
 | **Remove Clothes** | Remove a garment and clean up its related objects. |
+| **WorldSpaceConstraint** | Keep an item fixed in world space via parented constraints and generated animations. |
+| **Component Transfer** | Move components from one avatar to another with automatic bone mapping. Plugins: PhysBone, Material, BlendShape, Constraint, ParticleSystem, Active state, Animator, Modular Avatar. |
 | **Rename Object** | Rename selected objects by adding text or replacing a keyword. |
 | **Change Style (VRC Expressions Inspector)** | Switch the look of the VRChat expressions inspector. |
 
 Custom inspectors for `VRCExpressionsMenu` and `VRCExpressionParameters` are included.
 
-### Material
+### PhysBone — `Tools/YuebyTools/PhysBone/`
+
+| Tool | What it does |
+| --- | --- |
+| **PhysBone Check** | Scan selected objects (or the armature) for PhysBone configuration problems and list them by tag. |
+| **PhysBone Extractor** | Pull PhysBones, colliders and senders out into a standalone hierarchy. |
+
+### Mesh & Animation — `Tools/YuebyTools/Mesh & Animation/`
 
 | Tool | What it does |
 | --- | --- |
 | **Material Preset** | Create, preview and apply material presets per renderer slot. Snapshots are applied strictly by slot index. |
+| **Sync BlendShapes** | Sync BlendShape weights between an animation clip and a mesh, or between two meshes. |
+| **Sync Bone Transform** | Copy a transform from a source bone to a target bone, in local or world space. |
+| **BlendShape Animation Preview** | Preview BlendShape animation clips directly in the scene view. |
 
-### Utils
+### Utils — `Tools/YuebyTools/Utils/`
 
 | Tool | What it does |
 | --- | --- |

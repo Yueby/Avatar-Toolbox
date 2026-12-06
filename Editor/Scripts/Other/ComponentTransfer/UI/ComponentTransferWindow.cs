@@ -46,7 +46,7 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
             }
         }
 
-        [MenuItem("Tools/YuebyTools/VRChat/Avatar/Component Transfer", false, 11)]
+        [MenuItem("Tools/YuebyTools/Avatar/Component Transfer", false, -19)]
         public static void OpenWindow()
         {
             var window = CreateWindow<ComponentTransferWindow>();

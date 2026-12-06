@@ -24,7 +24,7 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor
 
         private const string WindowTitle = "材质预设";
 
-        [MenuItem("Tools/YuebyTools/Material Preset")]
+        [MenuItem("Tools/YuebyTools/Mesh & Animation/Material Preset", false, 20)]
         public static void ShowWindow()
         {
             ShowWindow(null);

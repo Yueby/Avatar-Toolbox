@@ -155,7 +155,7 @@ namespace Yueby.AvatarTools.DressingTools
             FocusAvatarWhenGetDescriptor();
         }
 
-        [MenuItem("Tools/YuebyTools/VRChat/Avatar/DressingTool", false, -23)]
+        [MenuItem("Tools/YuebyTools/Avatar/DressingTool", false, -22)]
         public static void OpenWindow()
         {
             _window = GetWindow<DressingToolEditorWindow>();

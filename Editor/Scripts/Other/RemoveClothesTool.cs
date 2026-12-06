@@ -49,7 +49,7 @@ namespace Yueby.AvatarTools.Other
             });
         }
 
-        [MenuItem("Tools/YuebyTools/VRChat/Avatar/Remove Clothes", false, 30)]
+        [MenuItem("Tools/YuebyTools/Avatar/Remove Clothes", false, -21)]
         private static void Open()
         {
             var window = GetWindow<RemoveClothesTool>();

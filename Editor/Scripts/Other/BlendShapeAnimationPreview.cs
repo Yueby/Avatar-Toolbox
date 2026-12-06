@@ -13,7 +13,7 @@ namespace Yueby.Tools.Avatar
         private AnimationClip _currentPreviewClip;
         private Dictionary<int, float> _originalBlendShapeValues;
 
-        [MenuItem("Tools/YuebyTools/VRChat/Avatar/BlendShape Animation Preview", priority = 20)]
+        [MenuItem("Tools/YuebyTools/Mesh & Animation/BlendShape Animation Preview", priority = 26)]
         private static void ShowWindow()
         {
             var window = GetWindow<BlendShapeAnimationPreview>("BlendShape预览工具");

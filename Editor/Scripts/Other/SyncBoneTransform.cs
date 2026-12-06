@@ -30,7 +30,7 @@ namespace Yueby.AvatarTools.Other
             });
         }
 
-        [MenuItem("Tools/YuebyTools/VRChat/Avatar/Sync Bone Transform", false, 41)]
+        [MenuItem("Tools/YuebyTools/Mesh & Animation/Sync Bone Transform", false, 25)]
         private static void Open()
         {
             var window = GetWindow<SyncBoneTransform>();
