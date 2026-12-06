@@ -22,14 +22,30 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor
         private const string FOLDER_USS = PACKAGE_PATH + "/Components/FolderCard.uss";
         private const string DETAIL_USS = PACKAGE_PATH + "/Components/PresetDetailView.uss";
 
+        private const string WindowTitle = "材质预设";
+
         [MenuItem("Tools/YuebyTools/Material Preset")]
         public static void ShowWindow()
         {
-            var wnd = GetWindow<MaterialPresetEditorWindow>("材质预设");
+            ShowWindow(null);
+        }
+
+        /// <summary>
+        /// 打开窗口并直接指向指定管理器（供 Inspector 按钮使用）。
+        /// 这里直接换绑而不走选择跟随的守卫：工具产物上的管理器是 disabled 的，
+        /// 但用户主动从 Inspector 打开时应当照常展示。
+        /// </summary>
+        public static void ShowWindow(MaterialPresetManager manager)
+        {
+            var wnd = GetWindow<MaterialPresetEditorWindow>();
             wnd.minSize = new Vector2(600, 400);
+            if (manager != null) wnd.SetTargetManager(manager);
+            wnd.UpdateTitle();
         }
 
         private MaterialPresetManager _targetManager;
+        private GameObject _lastTitleTarget;
+        private string _lastTitleName;
         
         private VisualElement _gridViewContainer;
         private VisualElement _detailViewContainer;
@@ -61,9 +77,8 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor
             FindTargetManager();
             InitializeServices();
             BindEvents();
-            
-            _presetGridView.Refresh(_targetManager);
-            _globalBreadcrumb.SetPath(_presetGridView.FolderPath);
+
+            RefreshTargetViews();
         }
 
         private void LoadAssets()
@@ -215,6 +230,9 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor
         private void OnEnable()
         {
             Undo.undoRedoPerformed += OnUndoRedo;
+            Selection.selectionChanged += OnSelectionChanged;
+            EditorApplication.hierarchyChanged += UpdateTitle;
+
             if (_targetManager == null) FindTargetManager();
             if (_targetManager != null && _previewService != null) 
             {
@@ -226,7 +244,116 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor
         private void OnDisable()
         {
             Undo.undoRedoPerformed -= OnUndoRedo;
+            Selection.selectionChanged -= OnSelectionChanged;
+            EditorApplication.hierarchyChanged -= UpdateTitle;
             UnbindRootCallbacks();
+        }
+
+        /// <summary>选中变化时跟随切换目标管理器</summary>
+        private void OnSelectionChanged()
+        {
+            var manager = ResolveManager(Selection.activeGameObject);
+
+            // 选中对象不属于任何管理器时保留当前目标，免得在场景里点来点去就丢掉上下文；
+            // 但当前目标已被销毁则重新解析一个
+            if (manager == null)
+            {
+                if (_targetManager != null) return;
+                manager = FindEnabledManagerInScene();
+            }
+
+            SetTargetManager(manager);
+        }
+
+        /// <summary>
+        /// 从选中对象逐级向上找管理器，只认 enabled 的。
+        /// 工具生成的对象（预览副本 / 新建副本）上的管理器恒为 disabled（见 PresetObjectFactory），
+        /// 必须跳过——否则点一次「预览」就会把窗口目标切到那个临时副本上。
+        /// </summary>
+        private static MaterialPresetManager ResolveManager(GameObject selected)
+        {
+            for (var t = selected != null ? selected.transform : null; t != null; t = t.parent)
+            {
+                var manager = t.GetComponent<MaterialPresetManager>();
+                if (manager != null && manager.enabled) return manager;
+            }
+
+            return null;
+        }
+
+        private static MaterialPresetManager FindEnabledManagerInScene()
+        {
+            foreach (var manager in FindObjectsOfType<MaterialPresetManager>())
+            {
+                if (manager.enabled) return manager;
+            }
+
+            return null;
+        }
+
+        /// <summary>换绑目标管理器：先把新目标同步到所有服务，再统一刷新视图与状态</summary>
+        private void SetTargetManager(MaterialPresetManager manager)
+        {
+            // 用 ReferenceEquals 而非 ==：这里需要区分「已销毁的旧目标」和「null」，
+            // Unity 重载的 == 会把两者判为相等，从而漏掉标题与网格的更新
+            if (ReferenceEquals(_targetManager, manager)) return;
+
+            _targetManager = manager;
+
+            // CreateGUI 还没跑完时只记录目标，稍后由 RefreshTargetViews 统一同步
+            if (_previewService == null) return;
+
+            // 顺序要紧：RefreshTargetViews 里的 SwitchToGridView 是拿服务的 manager 重建网格的
+            _objectFactory.SetManager(manager);
+            _previewService.SetManager(manager);
+            _thumbnailService.SetManager(manager);
+            _dataService.SetManager(manager);
+            _navigationService.SetManager(manager);
+
+            RefreshTargetViews();
+        }
+
+        /// <summary>把当前目标的数据与状态刷到视图上（网格 / 导航 / 标题 / 预览）</summary>
+        private void RefreshTargetViews()
+        {
+            if (_presetGridView == null) return;
+
+            _gridToolbar.ClearSearch();
+
+            // 内部会用新目标重建网格，并顺带把文件夹路径重置到根目录
+            _navigationService.SwitchToGridView();
+
+            if (_targetManager != null)
+            {
+                _previewService.ValidatePreviews();
+                _previewService.RepositionPreviews();
+            }
+
+            UpdateTitle();
+        }
+
+        /// <summary>标题栏显示当前管理器所在 GameObject 的名字，悬停显示完整层级路径</summary>
+        private void UpdateTitle()
+        {
+            var go = _targetManager != null ? _targetManager.gameObject : null;
+            var goName = go != null ? go.name : null;
+
+            // 缓存比对：hierarchyChanged 触发很频繁，避免无谓地重设 titleContent
+            if (_lastTitleTarget == go && _lastTitleName == goName) return;
+            _lastTitleTarget = go;
+            _lastTitleName = goName;
+
+            titleContent = go != null
+                ? new GUIContent($"{WindowTitle} - {goName}", GetHierarchyPath(go.transform))
+                : new GUIContent(WindowTitle, "未在场景中找到 MaterialPresetManager");
+        }
+
+        private static string GetHierarchyPath(Transform transform)
+        {
+            var path = transform.name;
+            for (var t = transform.parent; t != null; t = t.parent)
+                path = t.name + "/" + path;
+            return path;
         }
 
         private void OnUndoRedo()
@@ -256,11 +383,10 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor
 
         private void FindTargetManager()
         {
-            if (Selection.activeGameObject != null)
-                _targetManager = Selection.activeGameObject.GetComponent<MaterialPresetManager>();
-            
+            _targetManager = ResolveManager(Selection.activeGameObject);
+
             if (_targetManager == null)
-                _targetManager = FindObjectOfType<MaterialPresetManager>();
+                _targetManager = FindEnabledManagerInScene();
         }
     }
 }

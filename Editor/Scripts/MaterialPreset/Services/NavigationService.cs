@@ -43,6 +43,12 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor.Services
             _previewService = previewService;
         }
 
+        /// <summary>换绑目标管理器。服务实例必须原地复用：窗口的事件订阅是按实例绑定的。</summary>
+        public void SetManager(MaterialPresetManager manager)
+        {
+            _manager = manager;
+        }
+
         public void SwitchToDetailView(PresetGroup group)
         {
             _currentEditingGroup = group;
@@ -70,9 +76,11 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor.Services
             _detailToolbar.style.display = DisplayStyle.None;
             _gridToolbar.style.display = DisplayStyle.Flex;
 
-            UpdateBreadcrumbForGridView();
-
+            // 先重建网格再刷面包屑：换目标时 Refresh 会把文件夹路径重置到根目录，
+            // 顺序反了面包屑会显示上一个目标的路径
             _presetGridView.Refresh(_manager);
+
+            UpdateBreadcrumbForGridView();
         }
 
         public void UpdateBreadcrumbForDetailView(PresetGroup group)

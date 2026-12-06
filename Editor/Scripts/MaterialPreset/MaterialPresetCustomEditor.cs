@@ -12,7 +12,8 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor
             // Open Window Button
             if (GUILayout.Button("Open Editor Window", GUILayout.Height(30)))
             {
-                MaterialPresetEditorWindow.ShowWindow();
+                // 传入被检视的实例，而不是依赖当前选择（多选 / 锁定 Inspector 时选择可能不是它）
+                MaterialPresetEditorWindow.ShowWindow((MaterialPresetManager)target);
             }
 
             EditorGUILayout.Space();

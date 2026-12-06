@@ -144,6 +144,14 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor.Components
 
         public void Refresh(MaterialPresetManager manager, string filter = "")
         {
+            // 换了目标管理器：现有的文件夹引用属于上一个管理器的数据，
+            // 留着会让下面的 items 取到旧目标的文件夹内容
+            if (_manager != manager)
+            {
+                _currentFolder = null;
+                _folderPath.Clear();
+            }
+
             _manager = manager;
             _currentFilter = filter;
             
@@ -153,6 +161,8 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor.Components
             if (_manager == null)
             {
                 _gridContent.Add(new Label("No MaterialPresetManager found."));
+                // 没有目标时清掉残留的预览开关状态，否则空网格上会留着一个「已开启」的开关
+                _toolbar?.SetPreviewToggleWithoutNotify(false);
                 return;
             }
             

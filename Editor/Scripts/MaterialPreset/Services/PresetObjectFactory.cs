@@ -14,6 +14,12 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor.Services
             _manager = manager;
         }
 
+        /// <summary>换绑目标管理器。服务实例必须原地复用：窗口的事件订阅是按实例绑定的。</summary>
+        public void SetManager(MaterialPresetManager manager)
+        {
+            _manager = manager;
+        }
+
         public GameObject CreateObjectInstance(PresetGroup group, bool isPreview, Transform parent = null)
         {
             GameObject clone = null;

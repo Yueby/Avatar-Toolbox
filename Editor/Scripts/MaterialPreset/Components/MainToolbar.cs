@@ -21,10 +21,10 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor.Components
         public MainToolbar()
         {
             // Search Field
-            var searchField = new ToolbarSearchField();
-            searchField.style.width = 200;
-            searchField.RegisterValueChangedCallback(evt => OnSearch?.Invoke(evt.newValue));
-            Add(searchField);
+            _searchField = new ToolbarSearchField();
+            _searchField.style.width = 200;
+            _searchField.RegisterValueChangedCallback(evt => OnSearch?.Invoke(evt.newValue));
+            Add(_searchField);
 
             // Spacer
             Add(new VisualElement { style = { flexGrow = 1 } });
@@ -142,6 +142,14 @@ namespace Yueby.Tools.AvatarToolbox.MaterialPreset.Editor.Components
         }
 
         public Func<bool> HasAnyPreview;
+
+        private ToolbarSearchField _searchField;
+
+        /// <summary>清空搜索框。用 SetValueWithoutNotify，不会触发 OnSearch。</summary>
+        public void ClearSearch()
+        {
+            if (_searchField != null) _searchField.SetValueWithoutNotify(string.Empty);
+        }
 
         public void SetPreviewToggleWithoutNotify(bool value)
         {
