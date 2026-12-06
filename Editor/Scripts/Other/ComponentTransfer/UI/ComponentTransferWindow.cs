@@ -38,6 +38,12 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
             _plugins.Add(new Plugins.ActiveStateTransferPlugin());
             _plugins.Add(new Plugins.AnimatorTransferPlugin());
             _plugins.Add(new Plugins.ModularAvatarTransferPlugin());
+
+            // 恢复插件启用状态（域重载会重置字段）
+            foreach (var plugin in _plugins)
+            {
+                plugin.IsEnabled = SessionState.GetBool("ComponentTransfer.PluginEnabled." + plugin.Name, true);
+            }
         }
 
         [MenuItem("Tools/YuebyTools/VRChat/Avatar/Component Transfer", false, 11)]
@@ -82,7 +88,12 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
                     // 标题行：Toggle + 插件名（带 Tooltip）
                     EditorUI.HorizontalEGL(() =>
                     {
-                        plugin.IsEnabled = EditorGUILayout.Toggle(plugin.IsEnabled, GUILayout.Width(20));
+                        var enabled = EditorGUILayout.Toggle(plugin.IsEnabled, GUILayout.Width(20));
+                        if (enabled != plugin.IsEnabled)
+                        {
+                            plugin.IsEnabled = enabled;
+                            SessionState.SetBool("ComponentTransfer.PluginEnabled." + plugin.Name, enabled);
+                        }
                             var labelContent = new GUIContent(plugin.Name, plugin.Description);
                             EditorGUILayout.LabelField(labelContent, EditorStyles.boldLabel);
                         });

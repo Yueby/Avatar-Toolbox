@@ -177,6 +177,7 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
                     ChoiceType = BoneMappingUserChoice.SelectCandidate,
                     SelectedTarget = _candidates[_selectedIndex]
                 });
+                _onConfirm = null;
                 Close();
                 GUIUtility.ExitGUI();
             }
@@ -189,6 +190,7 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
                     ChoiceType = BoneMappingUserChoice.CreateNew,
                     SelectedTarget = null
                 });
+                _onConfirm = null;
                 Close();
                 GUIUtility.ExitGUI();
             }
@@ -200,6 +202,7 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
                     ChoiceType = BoneMappingUserChoice.Skip,
                     SelectedTarget = null
                 });
+                _onConfirm = null;
                 Close();
                 GUIUtility.ExitGUI();
             }
@@ -247,6 +250,7 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
                         ChoiceType = BoneMappingUserChoice.Stop,
                         SelectedTarget = null
                     });
+                    _onConfirm = null;
                     Close();
                     GUIUtility.ExitGUI();
                 }
@@ -276,10 +280,14 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
         
         private void OnDestroy()
         {
-            if (_onConfirm != null)
+            // 用户直接关闭窗口（点 X）时按"跳过"处理并记录决策，
+            // 避免同一骨骼在后续引用或目标上反复弹窗
+            _onConfirm?.Invoke(new BoneMappingUserResult
             {
-                _onConfirm = null;
-            }
+                ChoiceType = BoneMappingUserChoice.Skip,
+                SelectedTarget = null
+            });
+            _onConfirm = null;
         }
     }
 }

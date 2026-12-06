@@ -57,6 +57,11 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
             var sourceName = NormalizeName(source.name);
             var sourceOriginal = source.name.ToLower();
             var sourcePath = GetRelativePath(sourceRoot, source);
+
+            // 产物对象（非标准骨骼名）的模糊候选排除真实骨架骨骼：
+            // 复合名（如 Hips2_Lower_Col）会因语义组包含匹配与真实骨骼（如 Hips_L）假性同组，
+            // 而产物与真实骨骼本就不是一类东西——产物只应精确匹配或创建
+            var sourceIsArtifact = !ComponentTransferBase.IsStandardSkeletonBone(source.name);
             
             foreach (var target in allTransforms)
             {
@@ -70,6 +75,10 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
                 var targetName = NormalizeName(target.name);
                 var targetOriginal = target.name.ToLower();
                 var targetPath = GetRelativePath(targetRoot, target);
+
+                // 产物对象的模糊候选不收真实骨架骨骼（类型守卫，与降级守卫同语义）
+                if (sourceIsArtifact && ComponentTransferBase.IsStandardSkeletonBone(target.name))
+                    continue;
                 
                 // === 优先级1：前缀匹配（主体名称） ===
                 var sourcePrefix = ExtractNamePrefix(sourceName);
@@ -542,8 +551,10 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
                     // 更精确的匹配：检查是否是完整单词匹配或包含关系
                     // 处理情况：
                     // 1. 完全匹配：lowerleg == lowerleg
-                    // 2. 包含关系：lowerleg 包含 leg，knee 包含在 rightknee 中
-                    // 3. 复合词：lowerleg 和 leg 的关系
+                    // 2. 包含关系：残渣是已知修饰词——knee 包含在 rightknee 中（残渣 right）、
+                    //    chest 包含在 upperchest 中（残渣 upper）
+                    // 3. 复合名混入拒绝：chestupperco ⊃ chest（残渣 upperco）、breastroot ⊃ breast
+                    //    （残渣 root）——残渣不是修饰词的长尾复合名不借骨骼词混入语义组
                     if (sourcePure == variant)
                     {
                         sourceInGroup = true;
@@ -551,15 +562,17 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
                         break;
                     }
 
-                    // 检查是否包含（至少3个字符，避免误匹配）
-                    if (variant.Length >= 3 && sourcePure.Contains(variant))
+                    // 检查是否包含（至少3个字符，避免误匹配；非匹配残渣必须是已知修饰词）
+                    if (variant.Length >= 3 && sourcePure.Contains(variant) &&
+                        IsKnownNameQualifier(sourcePure.Replace(variant, "")))
                     {
                         sourceInGroup = true;
                         matchedSourceVariant = variant;
                         break;
                     }
 
-                    if (sourcePure.Length >= 3 && variant.Contains(sourcePure))
+                    if (sourcePure.Length >= 3 && variant.Contains(sourcePure) &&
+                        IsKnownNameQualifier(variant.Replace(sourcePure, "")))
                     {
                         sourceInGroup = true;
                         matchedSourceVariant = variant;
@@ -577,14 +590,16 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
                         break;
                     }
 
-                    if (variant.Length >= 3 && targetPure.Contains(variant))
+                    if (variant.Length >= 3 && targetPure.Contains(variant) &&
+                        IsKnownNameQualifier(targetPure.Replace(variant, "")))
                     {
                         targetInGroup = true;
                         matchedTargetVariant = variant;
                         break;
                     }
 
-                    if (targetPure.Length >= 3 && variant.Contains(targetPure))
+                    if (targetPure.Length >= 3 && variant.Contains(targetPure) &&
+                        IsKnownNameQualifier(variant.Replace(targetPure, "")))
                     {
                         targetInGroup = true;
                         matchedTargetVariant = variant;
@@ -600,6 +615,42 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor
             }
 
             return 0f;
+        }
+
+        /// <summary>
+        /// 判断包含匹配的残渣（移除组内变体后剩下的部分）是否是已知的解剖学修饰词。
+        /// 包含匹配只允许"修饰词+骨骼词"的复合形式（rightknee、upperchest、chestlower），
+        /// 拒绝长尾复合名借前缀骨骼词混入语义组（chestupperco、breastroot、hipslowerco）。
+        /// </summary>
+        private static bool IsKnownNameQualifier(string residue)
+        {
+            if (string.IsNullOrEmpty(residue))
+                return true;
+
+            switch (residue)
+            {
+                case "left":
+                case "right":
+                case "upper":
+                case "lower":
+                case "mid":
+                case "middle":
+                case "center":
+                case "centre":
+                case "front":
+                case "back":
+                case "inner":
+                case "outer":
+                case "top":
+                case "bottom":
+                case "base":
+                case "first":
+                case "second":
+                case "third":
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         #endregion

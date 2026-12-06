@@ -119,15 +119,16 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor.Plugins
                 constraint.constraintActive = false;
 
                 var targetConstraint = CopyComponentWithUndo<T>(sourceObj, target);
+
+                // 无论复制是否成功，立即恢复源约束的状态
+                constraint.locked = lastLocked;
+                constraint.constraintActive = lastActive;
+
                 if (targetConstraint == null)
                 {
                     success = false;
                     continue;
                 }
-
-                // 恢复源约束的状态
-                constraint.locked = lastLocked;
-                constraint.constraintActive = lastActive;
 
                 // 处理约束源
                 for (var i = 0; i < constraint.sourceCount; i++)
@@ -147,6 +148,7 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor.Plugins
                 }
 
                 targetConstraint.constraintActive = constraint.constraintActive;
+                targetConstraint.locked = lastLocked;
             }
 
             return success;

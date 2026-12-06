@@ -40,7 +40,7 @@ namespace YuebyAvatarTools.ComponentTransfer.Editor.Plugins
                 {
                     var sourceActive = sourceTransform.gameObject.activeSelf;
 
-                    var targetGo = GetOrCreateTargetObject(sourceTransform, TargetRoot);
+                    var targetGo = GetOrCreateTargetObject(sourceTransform, TargetRoot, false);
                     if (targetGo == null)
                     {
                         continue;
