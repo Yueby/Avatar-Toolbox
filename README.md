@@ -1,105 +1,102 @@
-# Unity Package Template
+# ◆ Avatar Toolbox
 
-A professional template for creating Unity packages with standardized structure and workflows.
-
-## Features
-
-- 📁 Standard Unity Package Layout
-- 🔄 Automated GitHub Release Workflow
-- 📦 Complete Package Configuration
-- 🛠 Pre-configured Assembly Definitions
-- 📝 Comprehensive Documentation Structure
-
-## Directory Structure
-
-```
-com.template.package/
-├── Runtime/             # Runtime code
-├── Editor/              # Editor-specific code
-├── Documentation~/      # Package documentation
-├── .github/            # GitHub configurations
-│   └── workflows/      # GitHub Actions
-├── package.json        # Package manifest
-├── README.md           # Package documentation
-└── LICENSE            # MIT license
-```
-
-## Quick Start
-
-### Creating Your Package
-
-1. Click "Use this template" to create a new repository
-2. Clone your new repository
-3. Open the project in Unity
-
-### Package Configuration
-
-1. Update `package.json`:
-   ```json
-   {
-     "name": "com.company.package-name",    // Unique package identifier
-     "displayName": "Package Display Name", // Name in Package Manager
-     "version": "0.0.1",                   // Semantic versioning
-     "unity": "2022.3",                    // Minimum Unity version
-     "description": "Package description",  // Brief description
-     "author": {
-       "name": "Your Name",
-       "email": "your.email@example.com"
-     }
-   }
-   ```
-
-2. Configure Assembly Definitions:
-   - Runtime: `Runtime/com.company.package-name.Runtime.asmdef`
-   - Editor: `Editor/com.company.package-name.Editor.asmdef`
-
-### GitHub Setup
-
-1. Configure repository settings:
-   - Navigate to Settings > Secrets and variables > Actions
-   - Add variable: `PACKAGE_NAME` = `com.company.package-name`
-
-### Development Workflow
-
-1. **Code Organization**
-   - Runtime code → `Runtime/`
-   - Editor tools → `Editor/`
-
-2. **Documentation**
-   - API documentation → `Documentation~/`
-   - Update README.md
-
-3. **Release Process**
-   - Update version in package.json
-   - Create GitHub Release
-   - Automated package generation
-
-## Installation Methods
-
-### Via Unity Package Manager
-
-1. Open Package Manager window
-2. Click "+" button
-3. Select "Add package from git URL"
-4. Enter: `https://github.com/username/repo.git`
-
-### Manual Installation
-
-1. Clone repository
-2. In Package Manager, click "Add package from disk"
-3. Select the package folder
+A collection of editor tools for VRChat avatar creators — clothes management, material presets, component transfer, PhysBone utilities and more.
 
 ## Requirements
 
-- Unity 2022.3.22f1 or higher
-- Git
+| Dependency | Version |
+| --- | --- |
+| Unity | 2022.3.22f1 or higher |
+| `com.vrchat.avatars` | >= 3.6.0 |
+| `nadena.dev.modular-avatar` | >= 1.9.13 |
+| `yueby.tools.editor-core` | >= 1.0.0 |
 
-## Best Practices
+## Installation
 
-- Follow [Unity's Package Layout](https://docs.unity3d.com/Manual/cus-layout.html)
-- Use semantic versioning
-- Keep documentation up-to-date
+**Via VCC / ALCOM (recommended)**
+
+Add the listing repository, then install **Avatar Toolbox**:
+
+```
+https://yueby.github.io/vpm-listing/index.json
+```
+
+VPM resolves the dependencies listed above automatically.
+
+**Via Unity Package Manager (git URL)**
+
+1. `Window > Package Manager`
+2. Click `+` → `Add package from git URL…`
+3. Enter `https://github.com/Yueby/Avatar-Toolbox.git`
+
+A git URL does **not** resolve `vpmDependencies`, so install the three packages from the table above first, otherwise the tools will fail to compile.
+
+**Manual**
+
+Clone the repository into your project's `Packages/` folder, or use `Add package from disk…` and select the `package.json`.
+
+## Tools
+
+Most tools live under the `Tools/YuebyTools/` menu; the remaining entries are on the `GameObject` and component context menus.
+
+### Avatar
+
+| Tool | What it does |
+| --- | --- |
+| **Clothes Manager** | Build clothes configurations with category/menu structure, thumbnail capture, parameter drivers, and per-config BlendShape/material parameters. |
+| **DressingTool** | Fit an outfit onto an avatar — validates naming, armature and duplicate-object conflicts before applying. |
+| **Component Transfer** | Move components from one avatar to another with automatic bone mapping. Plugins: PhysBone, Material, BlendShape, Constraint, ParticleSystem, Active state, Animator, Modular Avatar. |
+| **WorldSpaceConstraint** | Keep an item fixed in world space via parented constraints and generated animations. |
+| **PhysBone Check** | Scan selected objects (or the armature) for PhysBone configuration problems and list them by tag. |
+| **PhysBone Extractor** | Pull PhysBones, colliders and senders out into a standalone hierarchy. |
+| **BlendShape Animation Preview** | Preview BlendShape animation clips directly in the scene view. |
+| **Sync BlendShapes** | Sync BlendShape weights between an animation clip and a mesh, or between two meshes. |
+| **Sync Bone Transform** | Copy a transform from a source bone to a target bone, in local or world space. |
+| **Remove Clothes** | Remove a garment and clean up its related objects. |
+| **Rename Object** | Rename selected objects by adding text or replacing a keyword. |
+| **Change Style (VRC Expressions Inspector)** | Switch the look of the VRChat expressions inspector. |
+
+Custom inspectors for `VRCExpressionsMenu` and `VRCExpressionParameters` are included.
+
+### Material
+
+| Tool | What it does |
+| --- | --- |
+| **Material Preset** | Create, preview and apply material presets per renderer slot. Snapshots are applied strictly by slot index. |
+
+### Utils
+
+| Tool | What it does |
+| --- | --- |
+| **Follow SceneView Camera** | Make an object follow the scene view camera (`Ctrl+Alt+X`). |
+
+### GameObject / Context menu
+
+| Entry | What it does |
+| --- | --- |
+| `GameObject/YuebyTools/Item Toggler (…)` | Create a lilycalInventory item toggler — single, multiple, or root-only. Requires lilycalInventory. |
+| `GameObject/YuebyTools/BlendShapesToAnimationClip` | Turn the current BlendShape values into an animation clip. |
+| `GameObject/YuebyTools/PhysBone Extractor` | Same as the window, from the context menu. |
+| `CONTEXT/SkinnedMeshRenderer/YuebyTools/Set Bounds To One` | Reset the renderer's local bounds. |
+| `CONTEXT/SkinnedMeshRenderer/YuebyTools/Set BlendShapes To Zero` | Zero every BlendShape weight. |
+| `CONTEXT/SkinnedMeshRenderer/YuebyTools/Create Animation Clip` | Create a clip from the renderer's current BlendShapes. |
+
+## Localization
+
+Clothes Manager, DressingTool, WorldSpaceConstraint and both VRChat expressions editors ship with 中文 and English text.
+
+## Repository Layout
+
+```
+yueby.tools.avatar-toolbox/
+├── Editor/
+│   ├── Assets/          # Icons, prefabs, animations used by the tools
+│   └── Scripts/         # Editor-only code (asmdef: *.Editor)
+├── Runtime/
+│   └── Scripts/         # Components and ScriptableObjects (asmdef: *.Runtime)
+└── package.json         # UPM/VPM manifest
+```
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details. 
+MIT — see [LICENSE](LICENSE).
